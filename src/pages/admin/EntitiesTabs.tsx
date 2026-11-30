@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import type { ClientPartnerItem, ServiceItem, TeamMemberItem } from '../../types/site';
 import { ImageUploadButton } from '../../components/admin/ImageUploadButton';
+import { resolveMediaUrl } from '../../lib/mediaAssets';
 
 interface SharedAdminProps {
   getAuthHeaders: () => Promise<Record<string, string>>;
@@ -163,7 +164,7 @@ export function ServicesTab({
           </div>
           {imageUrl && (
             <img
-              src={imageUrl}
+              src={resolveMediaUrl(imageUrl) || imageUrl}
               alt="Service preview"
               className="w-full aspect-[4/3] object-cover border border-[#101820]/10"
             />

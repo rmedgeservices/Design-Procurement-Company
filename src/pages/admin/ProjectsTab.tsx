@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Plus, Star, Trash2 } from 'lucide-react';
 import type { ProjectItem } from '../../types/site';
 import { ImageUploadButton } from '../../components/admin/ImageUploadButton';
+import { resolveMediaUrl } from '../../lib/mediaAssets';
 
 interface ProjectsTabProps {
   projects: ProjectItem[];
@@ -384,7 +385,7 @@ export function ProjectsTab({
                   {p.images.map((img, idx) => (
                     <div key={img.id} className="border border-[#101820]/12 bg-[#F4F5F3] p-2 space-y-2">
                       <img
-                        src={img.imageUrl}
+                        src={resolveMediaUrl(img.imageUrl) || img.imageUrl}
                         alt={img.altText}
                         referrerPolicy="no-referrer"
                         className="w-full aspect-[4/3] object-cover"

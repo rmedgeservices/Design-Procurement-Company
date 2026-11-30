@@ -1,5 +1,6 @@
 import { MapPin } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
+import { BUNDLED_IMAGES, resolveMediaUrl } from '../lib/mediaAssets';
 import { usePageSeo } from '../components/Layout';
 import { ArchitecturalMedia } from '../components/ArchitecturalMedia';
 import { CtaSection } from '../components/CtaSection';
@@ -68,7 +69,7 @@ export function AboutPage() {
 
             <div className="lg:col-span-6">
               <ArchitecturalMedia
-                src={settings?.aboutImageUrl || '/src/assets/images/service_real_estate_1795362443079.jpg'}
+                src={resolveMediaUrl(settings?.aboutImageUrl) || BUNDLED_IMAGES.serviceRealEstate}
                 alt="Architectural studio blueprints and material specifications"
                 aspectClassName="aspect-[4/3] lg:h-full"
               />

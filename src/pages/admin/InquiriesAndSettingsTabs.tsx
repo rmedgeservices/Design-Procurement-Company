@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Save, Search, Trash2 } from 'lucide-react';
 import type { InquiryItem, SiteSettingsData } from '../../types/site';
 import { ImageUploadButton } from '../../components/admin/ImageUploadButton';
+import { resolveMediaUrl } from '../../lib/mediaAssets';
 
 interface SharedAdminProps {
   getAuthHeaders: () => Promise<Record<string, string>>;
@@ -407,7 +408,7 @@ export function SettingsTab({
                 <p className="text-xs font-medium text-[#101820]">{slot.label}</p>
                 {form[slot.key] && (
                   <img
-                    src={form[slot.key] || ''}
+                    src={resolveMediaUrl(form[slot.key]) || form[slot.key] || ''}
                     alt={slot.label}
                     className="w-full aspect-[4/3] object-cover"
                   />

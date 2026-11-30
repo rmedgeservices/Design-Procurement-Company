@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Building2 } from 'lucide-react';
+import { resolveMediaUrl } from '../lib/mediaAssets';
 
 interface ArchitecturalMediaProps {
   src?: string | null;
@@ -22,9 +23,14 @@ export function ArchitecturalMedia({
   aspectClassName = 'aspect-[4/3]',
   loading = 'lazy',
 }: ArchitecturalMediaProps) {
+  const resolvedSrc = resolveMediaUrl(src);
   const [hasError, setHasError] = useState(false);
 
-  if (!src || hasError) {
+  useEffect(() => {
+    setHasError(false);
+  }, [resolvedSrc]);
+
+  if (!resolvedSrc || hasError) {
     return (
       <div
         className={`relative overflow-hidden bg-[#101820] text-white flex flex-col justify-between p-6 ${aspectClassName} ${className}`}
@@ -64,7 +70,7 @@ export function ArchitecturalMedia({
   return (
     <div className={`relative overflow-hidden bg-[#E6E8E5] ${aspectClassName} ${className}`}>
       <img
-        src={src}
+        src={resolvedSrc}
         alt={alt}
         loading={loading}
         referrerPolicy="no-referrer"

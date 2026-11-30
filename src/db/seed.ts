@@ -1,4 +1,4 @@
-import { count } from 'drizzle-orm';
+import { and, count, eq, isNull } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
   adminUsers,
@@ -11,6 +11,15 @@ import { getAllowedAdminEmails, hashPassword } from '../lib/auth.ts';
 
 let seedPromise: Promise<void> | null = null;
 let seeded = false;
+
+const PROJECT_DEFAULT_COVERS: Record<string, string> = {
+  'project-vintage': '/src/assets/images/project_vintage_cover_1795363692570.jpg',
+  'parthian-partners-project': '/src/assets/images/project_parthian_cover_1795363693145.jpg',
+  'renovation-projects': '/src/assets/images/project_renovation_cover_1795363693001.jpg',
+  'project-osborne-2': '/src/assets/images/project_osborne_cover_1795363692639.jpg',
+  'project-variegate': '/src/assets/images/project_variegate_cover_1795363692856.jpg',
+  'dangote-projects': '/src/assets/images/project_dangote_cover_1795363692709.jpg',
+};
 
 export async function ensureDatabaseSeeded(): Promise<void> {
   if (seeded) return;
@@ -321,6 +330,13 @@ async function runSeed(): Promise<void> {
         },
       ])
       .onConflictDoNothing();
+  } else {
+    for (const [slug, coverUrl] of Object.entries(PROJECT_DEFAULT_COVERS)) {
+      await db
+        .update(projects)
+        .set({ featuredImageUrl: coverUrl })
+        .where(and(eq(projects.slug, slug), isNull(projects.featuredImageUrl)));
+    }
   }
 
   // 4. Seed Clients & Partners (only verified names from brief)

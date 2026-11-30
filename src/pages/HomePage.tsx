@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
+import { SERVICE_PROFILE_META } from '../data/defaultSiteData';
+import { BUNDLED_IMAGES, resolveMediaUrl } from '../lib/mediaAssets';
 import { usePageSeo } from '../components/Layout';
 import { ArchitecturalMedia } from '../components/ArchitecturalMedia';
 import { PartnerLogoMark } from '../components/PartnerLogoMark';
@@ -97,7 +99,7 @@ export function HomePage() {
       <section className="relative bg-[#101820] text-white overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src={settings?.heroImageUrl || '/src/assets/images/hero_architecture_1795362443734.jpg'}
+            src={resolveMediaUrl(settings?.heroImageUrl) || BUNDLED_IMAGES.heroArchitecture}
             alt="Contemporary commercial architecture designed and engineered to international consultancy standards"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover opacity-55"
@@ -171,7 +173,7 @@ export function HomePage() {
 
             <div className="lg:col-span-6">
               <ArchitecturalMedia
-                src={settings?.introImageUrl || '/src/assets/images/service_design_build_1795362443868.jpg'}
+                src={resolveMediaUrl(settings?.introImageUrl) || BUNDLED_IMAGES.serviceDesignBuild}
                 alt="Contemporary executive atrium interior showcasing spatial planning and architectural finishes"
                 aspectClassName="aspect-[4/3] lg:h-full lg:min-h-[380px]"
               />
@@ -204,6 +206,7 @@ export function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {services.map((service, index) => {
               const isWide = index === 0 || index === 3;
+              const meta = SERVICE_PROFILE_META[service.slug];
               return (
                 <article
                   key={service.id}
@@ -224,7 +227,7 @@ export function HomePage() {
                     <div className="space-y-3">
                       <div className="flex items-center justify-between text-xs text-[#101820]/55 font-mono-tabular">
                         <span>0{index + 1}</span>
-                        <span>Core Division</span>
+                        <span>{meta?.subtitle ? 'Core Division' : 'Core Service'}</span>
                       </div>
                       <h3 className="font-display text-2xl font-semibold text-[#101820]">
                         {service.title}
@@ -232,13 +235,18 @@ export function HomePage() {
                       <p className="text-sm sm:text-base text-[#101820]/75 leading-relaxed">
                         {service.shortDescription}
                       </p>
+                      {service.capabilities.length > 0 && (
+                        <p className="text-xs text-[#101820]/65 leading-relaxed pt-1">
+                          {service.capabilities.join(' · ')}
+                        </p>
+                      )}
                     </div>
                     <div className="pt-4 border-t border-[#101820]/10">
                       <Link
                         to={`/services/${service.slug}`}
                         className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#159CC4] hover:text-[#101820] transition-colors"
                       >
-                        <span>Learn More</span>
+                        <span>Explore {service.title} Scope</span>
                         <ArrowUpRight className="w-4 h-4" />
                       </Link>
                     </div>

@@ -2,35 +2,85 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import type { ProjectItem } from '../types/site';
+import { useSiteData } from '../context/SiteDataContext';
+import { DEFAULT_SITE_DATA } from '../data/defaultSiteData';
+import { resolveMediaUrl } from '../lib/mediaAssets';
 import { usePageSeo } from '../components/Layout';
 import { ArchitecturalMedia } from '../components/ArchitecturalMedia';
 import { CtaSection } from '../components/CtaSection';
 
+function findFallbackProject(slug: string | undefined, contextProjects: ProjectItem[]): ProjectItem | null {
+  if (!slug) return null;
+  const pool = contextProjects.length > 0 ? contextProjects : DEFAULT_SITE_DATA.projects;
+  const match = pool.find((p) => p.slug === slug) || DEFAULT_SITE_DATA.projects.find((p) => p.slug === slug);
+  if (!match) return null;
+  return {
+    ...match,
+    featuredImageUrl:
+      resolveMediaUrl(match.featuredImageUrl) ||
+      DEFAULT_SITE_DATA.projects.find((p) => p.slug === match.slug)?.featuredImageUrl ||
+      null,
+    relatedProjects: pool.filter((p) => p.slug !== match.slug).slice(0, 3),
+  };
+}
+
 export function ProjectDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const [project, setProject] = useState<ProjectItem | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data } = useSiteData();
+  const initialFallback = findFallbackProject(slug, data.projects);
+  const [project, setProject] = useState<ProjectItem | null>(initialFallback);
+  const [loading, setLoading] = useState(!initialFallback);
   const [notFound, setNotFound] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setNotFound(false);
+    const fallback = findFallbackProject(slug, data.projects);
+    if (fallback) {
+      setProject(fallback);
+      setLoading(false);
+      setNotFound(false);
+    } else {
+      setLoading(true);
+      setNotFound(false);
+    }
+
     fetch(`/api/public/projects/${encodeURIComponent(slug || '')}`)
       .then((res) => {
         if (res.status === 404) {
-          if (active) setNotFound(true);
+          if (active && !fallback) setNotFound(true);
           return null;
         }
         if (!res.ok) throw new Error('Failed to load project');
         return res.json();
       })
-      .then((data) => {
-        if (active && data) setProject(data);
+      .then((remote: ProjectItem | null) => {
+        if (!active || !remote) return;
+        const defaultEntry = DEFAULT_SITE_DATA.projects.find((p) => p.slug === remote.slug);
+        setProject({
+          ...remote,
+          featuredImageUrl:
+            resolveMediaUrl(remote.featuredImageUrl) ||
+            defaultEntry?.featuredImageUrl ||
+            null,
+          images: (remote.images || []).map((img) => ({
+            ...img,
+            imageUrl: resolveMediaUrl(img.imageUrl) || img.imageUrl,
+          })),
+          relatedProjects: (remote.relatedProjects && remote.relatedProjects.length > 0
+            ? remote.relatedProjects
+            : DEFAULT_SITE_DATA.projects.filter((p) => p.slug !== remote.slug).slice(0, 3)
+          ).map((rel) => ({
+            ...rel,
+            featuredImageUrl:
+              resolveMediaUrl(rel.featuredImageUrl) ||
+              DEFAULT_SITE_DATA.projects.find((p) => p.slug === rel.slug)?.featuredImageUrl ||
+              null,
+          })),
+        });
       })
       .catch(() => {
-        if (active) setNotFound(true);
+        if (active && !fallback) setNotFound(true);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -38,7 +88,7 @@ export function ProjectDetailPage() {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, data.projects]);
 
   usePageSeo(
     project ? `${project.title} | Design Procurement Ltd.` : 'Project Details | Design Procurement Ltd.',
@@ -322,7 +372,7 @@ export function ProjectDetailPage() {
             )}
 
             <img
-              src={galleryImages[lightboxIndex].imageUrl}
+              src={resolveMediaUrl(galleryImages[lightboxIndex].imageUrl) || galleryImages[lightboxIndex].imageUrl}
               alt={galleryImages[lightboxIndex].altText || project.title}
               referrerPolicy="no-referrer"
               className="max-h-full max-w-full object-contain"

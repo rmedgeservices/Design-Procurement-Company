@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
+import { BUNDLED_IMAGES, resolveMediaUrl } from '../lib/mediaAssets';
 import { usePageSeo } from '../components/Layout';
 import { ArchitecturalMedia } from '../components/ArchitecturalMedia';
 import { InquiryForm } from '../components/InquiryForm';
@@ -78,8 +79,8 @@ export function ProcurementPage() {
           <div className="lg:col-span-6">
             <ArchitecturalMedia
               src={
-                settings?.procurementImageUrl ||
-                '/src/assets/images/service_procurement_1795362443368.jpg'
+                resolveMediaUrl(settings?.procurementImageUrl) ||
+                BUNDLED_IMAGES.serviceProcurement
               }
               alt="Architectural building materials and international freight coordination"
               aspectClassName="aspect-[4/3]"
