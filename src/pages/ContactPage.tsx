@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ExternalLink, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { ExternalLink, Instagram, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import { usePageSeo } from '../components/Layout';
 import { InquiryForm, type InquiryVariant } from '../components/InquiryForm';
@@ -100,12 +100,12 @@ export function ContactPage() {
             ))}
           </div>
 
-          {/* Direct Email & WhatsApp Strip */}
+          {/* Direct Email, WhatsApp & Social Strip */}
           <div className="bg-[#101820] text-white p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-1">
               <p className="text-xs uppercase tracking-wider text-[#159CC4]">Direct Channels</p>
               <p className="font-display text-xl font-semibold">
-                Email & WhatsApp Business Desk
+                Email, WhatsApp & Social Desk
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-4">
@@ -124,6 +124,16 @@ export function ContactPage() {
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>WhatsApp Consultation</span>
+              </a>
+              <a
+                href="http://instagram.com/designprocurement"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Design Procurement Ltd. on Instagram"
+                className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium border border-white/25 text-white hover:border-[#159CC4] hover:text-[#159CC4] transition-colors"
+              >
+                <Instagram className="w-4 h-4" />
+                <span>@designprocurement</span>
               </a>
             </div>
           </div>

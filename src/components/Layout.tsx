@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Instagram, Menu, X } from 'lucide-react';
 import { OfficialLogo } from './BrandMark';
 import { useSiteData } from '../context/SiteDataContext';
 
@@ -181,6 +181,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <p className="text-xs font-mono-tabular text-[#B9C1C7]">
                 Registration: {regNo}
               </p>
+              <div className="pt-1">
+                <a
+                  href="http://instagram.com/designprocurement"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Design Procurement Ltd. on Instagram"
+                  className="inline-flex items-center gap-2.5 text-sm text-[#B9C1C7] hover:text-[#159CC4] transition-colors duration-150"
+                >
+                  <span className="inline-flex items-center justify-center w-9 h-9 border border-white/20 hover:border-[#159CC4] transition-colors">
+                    <Instagram className="w-4 h-4" />
+                  </span>
+                  <span>@designprocurement</span>
+                </a>
+              </div>
             </div>
 
             {/* Navigation */}
